@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cute Quiz Adventure</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Comic Sans MS", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #ffe0ec, #e8dcff, #fff1d6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #66516c;
+}
+
+.game {
+    width: 100%;
+    max-width: 520px;
+    background: #fffafc;
+    border: 4px solid white;
+    border-radius: 30px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 12px 35px #c99ebd55;
+}
+
+h1 {
+    color: #e77ca7;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #a58ca9;
+    margin-bottom: 20px;
+}
+
+.mascot {
+    font-size: 75px;
+    margin: 10px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-around;
+    background: #fff0f6;
+    padding: 13px;
+    border-radius: 18px;
+    margin: 20px 0;
+    font-weight: bold;
+}
+
+.progress {
+    height: 12px;
+    background: #f3e5f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f5a5c5, #c9a5f5);
+    transition: width .3s;
+}
+
+.question {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 20px 0;
+    line-height: 1.6;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answer {
+    border: 2px solid #f2d7e8;
+    background: white;
+    padding: 15px 8px;
+    border-radius: 16px;
+    font-size: 15px;
+    cursor: pointer;
+    color: #795e7d;
+    transition: .2s;
+}
+
+.answer:hover:not(:disabled) {
+    background: #ffeaf3;
+    transform: translateY(-3px);
+}
+
+.answer:disabled {
+    cursor: default;
+}
+
+.correct {
+    background: #d8f5df !important;
+    border-color: #8ed6a0;
+}
+
+.wrong {
+    background: #ffe0e0 !important;
+    border-color: #f29b9b;
+}
+
+.feedback {
+    min-height: 50px;
+    margin: 20px 0 10px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.main-btn {
+    border: none;
+    background: linear-gradient(90deg, #f39cbd, #c5a1f4);
+    color: white;
+    padding: 14px 35px;
+    border-radius: 30px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 12px #d8b4d9;
+}
+
+.main-btn:hover {
+    transform: scale(1.04);
+}
+
+.hidden {
+    display: none;
+}
+
+.result {
+    font-size: 22px;
+    line-height: 1.8;
+}
+
+.footer {
+    color: #c09bb7;
+    font-size: 12px;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>🌸 Cute Quiz Adventure 🌸</h1>
+    <div class="subtitle">Welcome to the magical quiz world!</div>
+
+    <div class="mascot" id="mascot">🐰</div>
+
+    <div class="info">
+        <span>⭐ Score: <span id="score">0</span></span>
+        <span>❤️ Lives: <span id="lives">3</span></span>
+        <span>🏆 Level: <span id="level">1</span></span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <div id="startScreen">
+        <h2>Ready for an adventure?</h2>
+        <p>Answer questions correctly to collect stars!</p>
+        <p>There are 10 questions waiting for you.</p>
+        <button class="main-btn" onclick="startGame()">
+            Start Game ✨
+        </button>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+
+        <p id="questionNumber">Question 1 / 10</p>
+
+        <div class="question" id="question">
+            Loading...
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button class="main-btn hidden" id="nextBtn"
+            onclick="nextQuestion()">
+            Next Question ➜
+        </button>
+
+    </div>
+
+    <div id="endScreen" class="hidden">
+        <div class="mascot" id="endMascot">🎉</div>
+        <h2 id="endTitle">Amazing!</h2>
+
+        <div class="result">
+            Your Score: ⭐ <span id="finalScore">0</span><br>
+            Correct Answers: <span id="correctCount">0</span>/10
+        </div>
+
+        <p id="endMessage"></p>
+
+        <button class="main-btn" onclick="startGame()">
+            Play Again 🔄
+        </button>
+    </div>
+
+    <div class="footer">
+        Made with 💗 for little adventurers
+    </div>
+
+</div>
+
+<script>
+
+// Question database
+const questions = [
+    {
+        q: "What is the capital of Malaysia?",
+        a: ["Kuala Lumpur", "Johor Bahru", "Penang", "Melaka"],
+        correct: 0
+    },
+    {
+        q: "What is H₂O commonly known as?",
+        a: ["Oxygen", "Water", "Hydrogen", "Salt"],
+        correct: 1
+    },
+    {
+        q: "How many sides does a hexagon have?",
+        a: ["4", "5", "6", "8"],
+        correct: 2
+    },
+    {
+        q: "Which planet is known as the Red Planet?",
+        a: ["Earth", "Mars", "Venus", "Jupiter"],
+        correct: 1
+    },
+    {
+        q: "What is 12 × 8?",
+        a: ["86", "92", "96", "108"],
+        correct: 2
+    },
+    {
+        q: "Which organ pumps blood around the body?",
+        a: ["Lungs", "Brain", "Heart", "Stomach"],
+        correct: 2
+    },
+    {
+        q: "What is the chemical symbol for gold?",
+        a: ["Ag", "Au", "Fe", "Cu"],
+        correct: 1
+    },
+    {
+        q: "Which gas do plants absorb during photosynthesis?",
+        a: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"],
+        correct: 2
+    },
+    {
+        q: "What is the square root of 144?",
+        a: ["10", "11", "12", "14"],
+        correct: 2
+    },
+    {
+        q: "Which is the largest ocean in the world?",
+        a: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+        correct: 3
+    }
+];
+
+// Game variables
+let currentQuestion = 0;
+let score = 0;
+let lives = 3;
+let correctCount = 0;
+let answered = false;
+
+// Start game
+function startGame() {
+    currentQuestion = 0;
+    score = 0;
+    lives = 3;
+    correctCount = 0;
+
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("endScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+
+    updateInfo();
+    showQuestion();
+}
+
+// Display question
+function showQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").textContent =
+        `Question ${currentQuestion + 1} / ${questions.length}`;
+
+    document.getElementById("question").textContent = q.q;
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("nextBtn").classList.add("hidden");
+
+    document.getElementById("progress").style.width =
+        (currentQuestion / questions.length * 100) + "%";
+
+    const answerBox = document.getElementById("answers");
+    answerBox.innerHTML = "";
+
+    q.a.forEach((answer, index) => {
+
+        const btn = document.createElement("button");
+
+        btn.className = "answer";
+        btn.textContent = answer;
+
+        btn.onclick = () => checkAnswer(index, btn);
+
+        answerBox.appendChild(btn);
+    });
+}
+
+// Check answer
+function checkAnswer(index, selectedBtn) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (index === q.correct) {
+
+        score += 10;
+        correctCount++;
+
+        selectedBtn.classList.add("correct");
+
+        document.getElementById("feedback").textContent =
+            "🎉 Correct! You earned 10 stars!";
+
+        document.getElementById("mascot").textContent = "🥳";
+
+    } else {
+
+        lives--;
+
+        selectedBtn.classList.add("wrong");
+        buttons[q.correct].classList.add("correct");
+
+        document.getElementById("feedback").textContent =
+            "Oops! The correct answer is " + q.a[q.correct] + " 💗";
+
+        document.getElementById("mascot").textContent = "🥺";
+    }
+
+    updateInfo();
+
+    document.getElementById("nextBtn").classList.remove("hidden");
+
+    if (lives <= 0 || currentQuestion === questions.length - 1) {
+        document.getElementById("nextBtn").textContent = "See Results 🏆";
+    }
+}
+
+// Update game information
+function updateInfo() {
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("lives").textContent = lives;
+    document.getElementById("level").textContent =
+        Math.min(Math.floor(currentQuestion / 2) + 1, 5);
+}
+
+// Next question
+function nextQuestion() {
+
+    if (lives <= 0 || currentQuestion === questions.length - 1) {
+        endGame();
+        return;
+    }
+
+    currentQuestion++;
+    updateInfo();
+    showQuestion();
+}
+
+// End game
+function endGame() {
+
+    document.getElementById("quizScreen").classList.add("hidden");
+    document.getElementById("endScreen").classList.remove("hidden");
+
+    document.getElementById("progress").style.width = "100%";
+
+    document.getElementById("finalScore").textContent = score;
+    document.getElementById("correctCount").textContent = correctCount;
+
+    if (correctCount === 10) {
+
+        document.getElementById("endMascot").textContent = "👑";
+        document.getElementById("endTitle").textContent = "Quiz Master!";
+
+        document.getElementById("endMessage").textContent =
+            "Perfect score! You are a superstar! 🌟";
+
+    } else if (correctCount >= 6) {
+
+        document.getElementById("endMascot").textContent = "🎉";
+        document.getElementById("endTitle").textContent = "Amazing Job!";
+
+        document.getElementById("endMessage").textContent =
+            "Great work! Keep collecting stars! 💗";
+
+    } else {
+
+        document.getElementById("endMascot").textContent = "🐻";
+        document.getElementById("endTitle").textContent = "Good Try!";
+
+        document.getElementById("endMessage").textContent =
+            "Don't give up! Practice makes progress! 🌸";
+    }
+}
+
+</script>
+
+</body>
+</html>
+
