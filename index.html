@@ -1,451 +1,572 @@
 
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cute Quiz Adventure</title>
+<title>Quiz Wonderland 🌈</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: "Comic Sans MS", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(135deg, #ffe0ec, #e8dcff, #fff1d6);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    color: #66516c;
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  background: linear-gradient(135deg,#ffe0ef,#e5dcff,#d8f5ff,#fff0d9);
+  color: #594d68;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px 12px;
 }
 
-.game {
-    width: 100%;
-    max-width: 520px;
-    background: #fffafc;
-    border: 4px solid white;
-    border-radius: 30px;
-    padding: 28px;
-    text-align: center;
-    box-shadow: 0 12px 35px #c99ebd55;
+.container {
+  background: rgba(255,255,255,.94);
+  width: 100%;
+  max-width: 650px;
+  padding: 35px 25px;
+  border-radius: 30px;
+  box-shadow: 0 12px 40px #a88bbd30;
+  text-align: center;
 }
 
 h1 {
-    color: #e77ca7;
-    margin-bottom: 5px;
+  color: #e477a5;
+  font-size: 36px;
+  margin: 5px 0;
 }
 
-.subtitle {
-    color: #a58ca9;
-    margin-bottom: 20px;
+.subtitle { color: #93849f; }
+
+h2 { color: #d96d9b; }
+
+.emoji {
+  font-size: 65px;
+  margin: 15px;
 }
 
-.mascot {
-    font-size: 75px;
-    margin: 10px;
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0;
+  border: 2px solid #f2c8df;
+  border-radius: 15px;
+  font-size: 16px;
+  background: white;
+  color: #594d68;
 }
 
-.info {
-    display: flex;
-    justify-content: space-around;
-    background: #fff0f6;
-    padding: 13px;
-    border-radius: 18px;
-    margin: 20px 0;
-    font-weight: bold;
+button {
+  border: none;
+  border-radius: 18px;
+  padding: 14px 22px;
+  margin: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  background: linear-gradient(100deg,#f39bc2,#c9a4f4);
+  color: white;
+  transition: .2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.option {
+  display: block;
+  width: 100%;
+  background: #fff0f6;
+  color: #65566f;
+  border: 2px solid #f5d2e5;
+  text-align: left;
+}
+
+.option.selected {
+  background: #eadcff;
+  border-color: #b68be7;
+}
+
+.option:disabled { cursor: default; }
+
+.secondary {
+  background: #e9e0f5;
+  color: #725c8c;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #fff1f6;
+  padding: 15px;
+  border-radius: 18px;
+  margin: 20px 0;
+  font-weight: bold;
 }
 
 .progress {
-    height: 12px;
-    background: #f3e5f0;
-    border-radius: 20px;
-    overflow: hidden;
-    margin-bottom: 25px;
+  height: 12px;
+  background: #eee4f4;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0 25px;
 }
 
-.progress-bar {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #f5a5c5, #c9a5f5);
-    transition: width .3s;
+.bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#f39bc2,#b99af3);
+  transition: .3s;
 }
 
-.question {
-    font-size: 20px;
-    font-weight: bold;
-    margin: 20px 0;
-    line-height: 1.6;
-}
-
-.answers {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.answer {
-    border: 2px solid #f2d7e8;
-    background: white;
-    padding: 15px 8px;
-    border-radius: 16px;
-    font-size: 15px;
-    cursor: pointer;
-    color: #795e7d;
-    transition: .2s;
-}
-
-.answer:hover:not(:disabled) {
-    background: #ffeaf3;
-    transform: translateY(-3px);
-}
-
-.answer:disabled {
-    cursor: default;
-}
-
-.correct {
-    background: #d8f5df !important;
-    border-color: #8ed6a0;
-}
-
-.wrong {
-    background: #ffe0e0 !important;
-    border-color: #f29b9b;
+.option:disabled:not(.selected) {
+  opacity: .7;
 }
 
 .feedback {
-    min-height: 50px;
-    margin: 20px 0 10px;
-    font-weight: bold;
-    font-size: 16px;
+  min-height: 30px;
+  font-weight: bold;
+  margin: 12px;
 }
 
-.main-btn {
-    border: none;
-    background: linear-gradient(90deg, #f39cbd, #c5a1f4);
-    color: white;
-    padding: 14px 35px;
-    border-radius: 30px;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 5px 12px #d8b4d9;
+.hidden { display: none; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
 }
 
-.main-btn:hover {
-    transform: scale(1.04);
-}
-
-.hidden {
-    display: none;
-}
-
-.result {
-    font-size: 22px;
-    line-height: 1.8;
+td, th {
+  padding: 12px 5px;
+  border-bottom: 1px solid #f0dbea;
 }
 
 .footer {
-    color: #c09bb7;
-    font-size: 12px;
-    margin-top: 25px;
+  margin-top: 25px;
+  font-size: 12px;
+  color: #a99caf;
+}
+
+@media(max-width:480px) {
+  h1 { font-size: 28px; }
+  .container { padding: 25px 17px; }
 }
 </style>
 </head>
 
 <body>
+<div class="container">
 
-<div class="game">
+<!-- HOME -->
+<section id="home">
+  <div class="emoji">🌈✨</div>
+  <h1>Quiz Wonderland</h1>
+  <p class="subtitle">Where learning becomes an adventure!</p>
+  <p>知识探索 · 快乐学习 · 挑战自己</p>
 
-    <h1>🌸 Cute Quiz Adventure 🌸</h1>
-    <div class="subtitle">Welcome to the magical quiz world!</div>
+  <input id="username" maxlength="20"
+    placeholder="Enter your username / 输入名字">
 
-    <div class="mascot" id="mascot">🐰</div>
+  <h3>Choose Your Category / 选择类别</h3>
+  <select id="category">
+    <option value="general">🌍 General Knowledge 常识</option>
+    <option value="science">🔬 Science 科学</option>
+    <option value="math">🔢 Mathematics 数学</option>
+    <option value="english">📚 English 英语</option>
+  </select>
 
-    <div class="info">
-        <span>⭐ Score: <span id="score">0</span></span>
-        <span>❤️ Lives: <span id="lives">3</span></span>
-        <span>🏆 Level: <span id="level">1</span></span>
-    </div>
+  <h3>Choose Difficulty / 选择难度</h3>
+  <select id="difficulty">
+    <option value="easy">🌱 Easy 简单</option>
+    <option value="medium">⭐ Medium 中等</option>
+    <option value="hard">🔥 Hard 困难</option>
+  </select>
 
-    <div class="progress">
-        <div class="progress-bar" id="progress"></div>
-    </div>
+  <br>
+  <button onclick="startQuiz()">Start Quiz 🚀</button>
+  <br>
+  <button class="secondary" onclick="showLeaderboard()">
+    🏆 Leaderboard 排行榜
+  </button>
+</section>
 
-    <div id="startScreen">
-        <h2>Ready for an adventure?</h2>
-        <p>Answer questions correctly to collect stars!</p>
-        <p>There are 10 questions waiting for you.</p>
-        <button class="main-btn" onclick="startGame()">
-            Start Game ✨
-        </button>
-    </div>
+<!-- QUIZ -->
+<section id="quiz" class="hidden">
+  <h2 id="welcome"></h2>
 
-    <div id="quizScreen" class="hidden">
+  <div class="stats">
+    <span>⭐ Score: <span id="score">0</span></span>
+    <span>📝 Question: <span id="number">1</span>/3</span>
+  </div>
 
-        <p id="questionNumber">Question 1 / 10</p>
+  <div class="progress">
+    <div class="bar" id="bar"></div>
+  </div>
 
-        <div class="question" id="question">
-            Loading...
-        </div>
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <p class="feedback" id="feedback"></p>
 
-        <div class="answers" id="answers"></div>
+  <button id="nextBtn" onclick="nextQuestion()" disabled>
+    Next Question ➜
+  </button>
+</section>
 
-        <div class="feedback" id="feedback"></div>
+<!-- RESULT -->
+<section id="result" class="hidden">
+  <div class="emoji" id="resultEmoji">🏆</div>
+  <h1>Quiz Completed!</h1>
+  <h2 id="resultName"></h2>
+  <h2 id="finalScore"></h2>
+  <p id="resultMessage"></p>
+  <p id="correctCount"></p>
 
-        <button class="main-btn hidden" id="nextBtn"
-            onclick="nextQuestion()">
-            Next Question ➜
-        </button>
+  <button onclick="playAgain()">Play Again 🔄</button>
+  <button class="secondary" onclick="showLeaderboard()">
+    🏆 View Leaderboard
+  </button>
+  <button class="secondary" onclick="goHome()">Home 🏠</button>
+</section>
 
-    </div>
+<!-- LEADERBOARD -->
+<section id="leaderboard" class="hidden">
+  <div class="emoji">🏆</div>
+  <h1>Leaderboard</h1>
+  <p>Top Players · 优秀玩家</p>
+  <div id="leaderboardContent"></div>
+  <button onclick="goHome()">Back Home 🏠</button>
+  <button class="secondary" onclick="clearLeaderboard()">
+    Clear My Records
+  </button>
+</section>
 
-    <div id="endScreen" class="hidden">
-        <div class="mascot" id="endMascot">🎉</div>
-        <h2 id="endTitle">Amazing!</h2>
-
-        <div class="result">
-            Your Score: ⭐ <span id="finalScore">0</span><br>
-            Correct Answers: <span id="correctCount">0</span>/10
-        </div>
-
-        <p id="endMessage"></p>
-
-        <button class="main-btn" onclick="startGame()">
-            Play Again 🔄
-        </button>
-    </div>
-
-    <div class="footer">
-        Made with 💗 for little adventurers
-    </div>
+<div class="footer">
+  © 2026 Quiz Wonderland · Learn, Play & Shine! 🌟
+</div>
 
 </div>
 
 <script>
+const questionBank = {
+  general: {
+    easy: [
+      ["What is the capital of Malaysia? / 马来西亚的首都是哪里？",
+       ["Kuala Lumpur 吉隆坡","Penang 槟城","Johor 柔佛","Melaka 马六甲"],0],
+      ["How many days are there in a week? / 一星期有几天？",
+       ["5","6","7","8"],2],
+      ["Which animal is known as the King of the Jungle? / 哪种动物被称为森林之王？",
+       ["Elephant 大象","Lion 狮子","Tiger 老虎","Bear 熊"],1]
+    ],
+    medium: [
+      ["Which is the largest ocean? / 最大的海洋是哪个？",
+       ["Atlantic 大西洋","Indian 印度洋","Pacific 太平洋","Arctic 北冰洋"],2],
+      ["Which country is famous for the Eiffel Tower? / 埃菲尔铁塔位于哪个国家？",
+       ["Italy 意大利","France 法国","Spain 西班牙","Germany 德国"],1],
+      ["How many continents are there? / 世界有几个大洲？",
+       ["5","6","7","8"],2]
+    ],
+    hard: [
+      ["Which is the smallest country in the world? / 世界上最小的国家是？",
+       ["Monaco 摩纳哥","Vatican City 梵蒂冈","Malta 马耳他","Singapore 新加坡"],1],
+      ["What is the currency of Japan? / 日本的货币是什么？",
+       ["Won","Yuan","Yen 日元","Ringgit"],2],
+      ["Which planet has the most moons? / 哪颗行星拥有最多卫星？",
+       ["Earth","Saturn 土星","Mars","Venus"],1]
+    ]
+  },
 
-// Question database
-const questions = [
-    {
-        q: "What is the capital of Malaysia?",
-        a: ["Kuala Lumpur", "Johor Bahru", "Penang", "Melaka"],
-        correct: 0
-    },
-    {
-        q: "What is H₂O commonly known as?",
-        a: ["Oxygen", "Water", "Hydrogen", "Salt"],
-        correct: 1
-    },
-    {
-        q: "How many sides does a hexagon have?",
-        a: ["4", "5", "6", "8"],
-        correct: 2
-    },
-    {
-        q: "Which planet is known as the Red Planet?",
-        a: ["Earth", "Mars", "Venus", "Jupiter"],
-        correct: 1
-    },
-    {
-        q: "What is 12 × 8?",
-        a: ["86", "92", "96", "108"],
-        correct: 2
-    },
-    {
-        q: "Which organ pumps blood around the body?",
-        a: ["Lungs", "Brain", "Heart", "Stomach"],
-        correct: 2
-    },
-    {
-        q: "What is the chemical symbol for gold?",
-        a: ["Ag", "Au", "Fe", "Cu"],
-        correct: 1
-    },
-    {
-        q: "Which gas do plants absorb during photosynthesis?",
-        a: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"],
-        correct: 2
-    },
-    {
-        q: "What is the square root of 144?",
-        a: ["10", "11", "12", "14"],
-        correct: 2
-    },
-    {
-        q: "Which is the largest ocean in the world?",
-        a: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
-        correct: 3
-    }
-];
+  science: {
+    easy: [
+      ["Which gas do humans need to breathe? / 人类呼吸需要哪种气体？",
+       ["Oxygen 氧气","Carbon dioxide 二氧化碳","Nitrogen 氮气","Hydrogen 氢气"],0],
+      ["What is H₂O? / H₂O 是什么？",
+       ["Salt 盐","Water 水","Oxygen 氧气","Sugar 糖"],1],
+      ["Which organ pumps blood? / 哪个器官负责泵血？",
+       ["Lungs 肺","Brain 脑","Heart 心脏","Kidney 肾"],2]
+    ],
+    medium: [
+      ["What is the powerhouse of the cell? / 细胞的能量工厂是什么？",
+       ["Nucleus 细胞核","Mitochondrion 线粒体","Ribosome 核糖体","Vacuole 液泡"],1],
+      ["Which planet is known as the Red Planet? / 哪颗行星被称为红色星球？",
+       ["Mars 火星","Venus 金星","Jupiter 木星","Mercury 水星"],0],
+      ["What is the chemical symbol for gold? / 黄金的化学符号是什么？",
+       ["Ag","Fe","Au","Cu"],2]
+    ],
+    hard: [
+      ["What is the SI unit of force? / 力的国际单位是什么？",
+       ["Joule 焦耳","Newton 牛顿","Watt 瓦特","Pascal 帕斯卡"],1],
+      ["What is the pH of pure water at 25°C? / 25°C纯水的pH是多少？",
+       ["5","6","7","8"],2],
+      ["Which blood cells transport oxygen? / 哪种血细胞运输氧气？",
+       ["White blood cells 白细胞","Red blood cells 红细胞","Platelets 血小板","Plasma 血浆"],1]
+    ]
+  },
 
-// Game variables
-let currentQuestion = 0;
+  math: {
+    easy: [
+      ["What is 12 × 5? / 12乘5是多少？",
+       ["50","55","60","65"],2],
+      ["What is 100 ÷ 4? / 100除以4是多少？",
+       ["20","25","30","40"],1],
+      ["What is the square of 6? / 6的平方是多少？",
+       ["12","24","36","42"],2]
+    ],
+    medium: [
+      ["Solve: 3x = 21 / 解方程：3x = 21",
+       ["5","6","7","8"],2],
+      ["What is 15% of 200? / 200的15%是多少？",
+       ["20","25","30","35"],2],
+      ["What is the area of a triangle with base 8 and height 5? / 底8高5的三角形面积是多少？",
+       ["13","20","40","80"],1]
+    ],
+    hard: [
+      ["What is the value of √144? / √144是多少？",
+       ["10","11","12","14"],2],
+      ["If x² = 49 and x is positive, find x. / 若x²=49且x为正数，求x。",
+       ["5","6","7","8"],2],
+      ["What is the gradient of y = 3x + 2? / y = 3x + 2的梯度是多少？",
+       ["2","3","5","-3"],1]
+    ]
+  },
+
+  english: {
+    easy: [
+      ["Choose the correct plural of 'child'. / 选择child的复数。",
+       ["Childs","Children","Childes","Childrens"],1],
+      ["What is the opposite of 'hot'? / Hot的反义词是什么？",
+       ["Warm","Cold","Cooler","Heat"],1],
+      ["Choose the correct spelling. / 选择正确拼写。",
+       ["Beautiful","Beutiful","Beautifull","Beatiful"],0]
+    ],
+    medium: [
+      ["Choose the correct sentence. / 选择正确的句子。",
+       ["She go to school.","She goes to school.","She going school.","She gone school."],1],
+      ["What does 'generous' mean? / Generous是什么意思？",
+       ["Selfish 自私","Kind and willing to give 慷慨","Angry 生气","Lazy 懒惰"],1],
+      ["What is the past tense of 'write'? / Write的过去式是什么？",
+       ["Writed","Written","Wrote","Writing"],2]
+    ],
+    hard: [
+      ["Which word is a synonym of 'rapid'? / Rapid的同义词是什么？",
+       ["Slow","Quick","Weak","Quiet"],1],
+      ["Choose the correct word: 'Neither of them ___ ready.' / 选择正确的动词。",
+       ["are","were","is","be"],2],
+      ["What is the noun form of 'decide'? / Decide的名词形式是什么？",
+       ["Deciding","Decision","Decisive","Decided"],1]
+    ]
+  }
+};
+
+let player = "";
+let questions = [];
+let current = 0;
 let score = 0;
-let lives = 3;
-let correctCount = 0;
+let correct = 0;
+let selected = null;
 let answered = false;
 
-// Start game
-function startGame() {
-    currentQuestion = 0;
-    score = 0;
-    lives = 3;
-    correctCount = 0;
-
-    document.getElementById("startScreen").classList.add("hidden");
-    document.getElementById("endScreen").classList.add("hidden");
-    document.getElementById("quizScreen").classList.remove("hidden");
-
-    updateInfo();
-    showQuestion();
+function showPage(page) {
+  ["home","quiz","result","leaderboard"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById(page).classList.remove("hidden");
 }
 
-// Display question
-function showQuestion() {
+function startQuiz() {
+  player = document.getElementById("username").value.trim();
 
-    answered = false;
+  if (!player) {
+    alert("Please enter your username! / 请先输入名字！");
+    return;
+  }
 
-    const q = questions[currentQuestion];
+  const category = document.getElementById("category").value;
+  const difficulty = document.getElementById("difficulty").value;
 
-    document.getElementById("questionNumber").textContent =
-        `Question ${currentQuestion + 1} / ${questions.length}`;
+  questions = [...questionBank[category][difficulty]]
+    .sort(() => Math.random() - 0.5);
 
-    document.getElementById("question").textContent = q.q;
+  current = 0;
+  score = 0;
+  correct = 0;
 
-    document.getElementById("feedback").textContent = "";
+  document.getElementById("welcome").textContent =
+    "Good luck, " + player + "! 🌟";
 
-    document.getElementById("nextBtn").classList.add("hidden");
-
-    document.getElementById("progress").style.width =
-        (currentQuestion / questions.length * 100) + "%";
-
-    const answerBox = document.getElementById("answers");
-    answerBox.innerHTML = "";
-
-    q.a.forEach((answer, index) => {
-
-        const btn = document.createElement("button");
-
-        btn.className = "answer";
-        btn.textContent = answer;
-
-        btn.onclick = () => checkAnswer(index, btn);
-
-        answerBox.appendChild(btn);
-    });
+  document.getElementById("score").textContent = score;
+  showPage("quiz");
+  displayQuestion();
 }
 
-// Check answer
-function checkAnswer(index, selectedBtn) {
+function displayQuestion() {
+  selected = null;
+  answered = false;
 
-    if (answered) return;
+  const q = questions[current];
 
-    answered = true;
+  document.getElementById("number").textContent = current + 1;
+  document.getElementById("question").textContent = q[0];
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("bar").style.width =
+    (current / questions.length * 100) + "%";
 
-    const q = questions[currentQuestion];
-    const buttons = document.querySelectorAll(".answer");
+  const options = document.getElementById("options");
+  options.innerHTML = "";
 
-    buttons.forEach(btn => btn.disabled = true);
+  q[1].forEach((answer,index) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = String.fromCharCode(65 + index) + ". " + answer;
+    btn.onclick = () => chooseAnswer(index,btn);
+    options.appendChild(btn);
+  });
 
-    if (index === q.correct) {
-
-        score += 10;
-        correctCount++;
-
-        selectedBtn.classList.add("correct");
-
-        document.getElementById("feedback").textContent =
-            "🎉 Correct! You earned 10 stars!";
-
-        document.getElementById("mascot").textContent = "🥳";
-
-    } else {
-
-        lives--;
-
-        selectedBtn.classList.add("wrong");
-        buttons[q.correct].classList.add("correct");
-
-        document.getElementById("feedback").textContent =
-            "Oops! The correct answer is " + q.a[q.correct] + " 💗";
-
-        document.getElementById("mascot").textContent = "🥺";
-    }
-
-    updateInfo();
-
-    document.getElementById("nextBtn").classList.remove("hidden");
-
-    if (lives <= 0 || currentQuestion === questions.length - 1) {
-        document.getElementById("nextBtn").textContent = "See Results 🏆";
-    }
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.disabled = true;
+  nextBtn.textContent =
+    current === questions.length - 1 ? "See Results 🏆" : "Next Question ➜";
 }
 
-// Update game information
-function updateInfo() {
+function chooseAnswer(index,btn) {
+  if (answered) return;
 
-    document.getElementById("score").textContent = score;
-    document.getElementById("lives").textContent = lives;
-    document.getElementById("level").textContent =
-        Math.min(Math.floor(currentQuestion / 2) + 1, 5);
+  answered = true;
+  selected = index;
+
+  const q = questions[current];
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach(b => b.disabled = true);
+  btn.classList.add("selected");
+
+  if (index === q[2]) {
+    score += 10;
+    correct++;
+    document.getElementById("feedback").textContent = "🎉 Correct! 答对了！";
+    document.getElementById("feedback").style.color = "#43a77a";
+  } else {
+    document.getElementById("feedback").textContent =
+      "💗 Not quite! Correct answer: " + q[1][q[2]];
+    document.getElementById("feedback").style.color = "#d87991";
+  }
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("nextBtn").disabled = false;
 }
 
-// Next question
 function nextQuestion() {
+  if (!answered) return;
 
-    if (lives <= 0 || currentQuestion === questions.length - 1) {
-        endGame();
-        return;
-    }
+  current++;
 
-    currentQuestion++;
-    updateInfo();
-    showQuestion();
+  if (current < questions.length) {
+    displayQuestion();
+  } else {
+    finishQuiz();
+  }
 }
 
-// End game
-function endGame() {
+function finishQuiz() {
+  document.getElementById("bar").style.width = "100%";
 
-    document.getElementById("quizScreen").classList.add("hidden");
-    document.getElementById("endScreen").classList.remove("hidden");
+  document.getElementById("resultName").textContent =
+    "Well done, " + player + "!";
 
-    document.getElementById("progress").style.width = "100%";
+  document.getElementById("finalScore").textContent =
+    "⭐ Your Score: " + score + " / 30";
 
-    document.getElementById("finalScore").textContent = score;
-    document.getElementById("correctCount").textContent = correctCount;
+  document.getElementById("correctCount").textContent =
+    "Correct Answers: " + correct + " / 3";
 
-    if (correctCount === 10) {
+  let message = "";
+  let emoji = "";
 
-        document.getElementById("endMascot").textContent = "👑";
-        document.getElementById("endTitle").textContent = "Quiz Master!";
+  if (score === 30) {
+    message = "Perfect score! You are a superstar! 🌟";
+    emoji = "👑";
+  } else if (score >= 20) {
+    message = "Amazing work! Keep shining! ✨";
+    emoji = "🏆";
+  } else if (score >= 10) {
+    message = "Good try! You can do even better! 💗";
+    emoji = "🌸";
+  } else {
+    message = "Keep practising. Never give up! 🌈";
+    emoji = "🌱";
+  }
 
-        document.getElementById("endMessage").textContent =
-            "Perfect score! You are a superstar! 🌟";
+  document.getElementById("resultMessage").textContent = message;
+  document.getElementById("resultEmoji").textContent = emoji;
 
-    } else if (correctCount >= 6) {
-
-        document.getElementById("endMascot").textContent = "🎉";
-        document.getElementById("endTitle").textContent = "Amazing Job!";
-
-        document.getElementById("endMessage").textContent =
-            "Great work! Keep collecting stars! 💗";
-
-    } else {
-
-        document.getElementById("endMascot").textContent = "🐻";
-        document.getElementById("endTitle").textContent = "Good Try!";
-
-        document.getElementById("endMessage").textContent =
-            "Don't give up! Practice makes progress! 🌸";
-    }
+  saveRecord();
+  showPage("result");
 }
 
+function saveRecord() {
+  let records = JSON.parse(localStorage.getItem("qw_records") || "[]");
+
+  records.push({
+    name: player,
+    score: score,
+    date: new Date().toLocaleDateString()
+  });
+
+  records.sort((a,b) => b.score - a.score);
+  records = records.slice(0,10);
+
+  localStorage.setItem("qw_records", JSON.stringify(records));
+}
+
+function showLeaderboard() {
+  const records = JSON.parse(localStorage.getItem("qw_records") || "[]");
+  const area = document.getElementById("leaderboardContent");
+
+  if (records.length === 0) {
+    area.textContent = "No records yet. Be the first player! 🌟";
+  } else {
+    const table = document.createElement("table");
+    const header = table.insertRow();
+    ["Rank","Player","Score"].forEach(t => {
+      const th = document.createElement("th");
+      th.textContent = t;
+      header.appendChild(th);
+    });
+
+    records.forEach((record,index) => {
+      const row = table.insertRow();
+      [index + 1,record.name,record.score + "/30"].forEach(value => {
+        const cell = row.insertCell();
+        cell.textContent = value;
+      });
+    });
+
+    area.innerHTML = "";
+    area.appendChild(table);
+  }
+
+  showPage("leaderboard");
+}
+
+function clearLeaderboard() {
+  if (confirm("Clear all records saved in this browser?")) {
+    localStorage.removeItem("qw_records");
+    showLeaderboard();
+  }
+}
+
+function playAgain() {
+  showPage("home");
+}
+
+function goHome() {
+  showPage("home");
+}
 </script>
 
 </body>
 </html>
-
