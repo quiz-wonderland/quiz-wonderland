@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,7 +90,7 @@ td,th {padding:12px 5px;border-bottom:1px solid #f0dbea}
 <h2 id="welcome"></h2>
 <div class="stats">
 <span>⭐ Score: <span id="score">0</span></span>
-<span>📝 Question: <span id="number">1</span>/3</span>
+<span>📝 Question: <span id="number">1</span>/10</span>
 </div>
 <div class="progress"><div class="bar" id="bar"></div></div>
 <h2 id="question"></h2>
@@ -420,6 +419,7 @@ function showPage(page) {
 
 function startQuiz() {
   player = document.getElementById("username").value.trim();
+
   if (!player) {
     alert("Please enter your username! / 请先输入名字！");
     return;
@@ -430,7 +430,7 @@ function startQuiz() {
 
   questions = [...questionBank[category][difficulty]]
     .sort(() => Math.random() - 0.5)
-    .slice(0,3);
+    .slice(0,10);
 
   current = 0;
   score = 0;
@@ -438,6 +438,7 @@ function startQuiz() {
 
   document.getElementById("welcome").textContent =
     "Good luck, " + player + "! 🌟";
+
   document.getElementById("score").textContent = score;
 
   showPage("quiz");
@@ -449,9 +450,11 @@ function displayQuestion() {
   answered = false;
 
   const q = questions[current];
+
   document.getElementById("number").textContent = current + 1;
   document.getElementById("question").textContent = q[0];
   document.getElementById("feedback").textContent = "";
+
   document.getElementById("bar").style.width =
     (current / questions.length * 100) + "%";
 
@@ -467,9 +470,13 @@ function displayQuestion() {
   });
 
   const nextBtn = document.getElementById("nextBtn");
+
   nextBtn.disabled = true;
+
   nextBtn.textContent =
-    current === questions.length - 1 ? "See Results 🏆" : "Next Question ➜";
+    current === questions.length - 1
+      ? "See Results 🏆"
+      : "Next Question ➜";
 }
 
 function chooseAnswer(index,btn) {
@@ -480,19 +487,26 @@ function chooseAnswer(index,btn) {
 
   const q = questions[current];
   const buttons = document.querySelectorAll(".option");
+
   buttons.forEach(b => b.disabled = true);
+
   btn.classList.add("selected");
 
   if (index === q[2]) {
     score += 10;
     correct++;
+
     document.getElementById("feedback").textContent =
       "🎉 Correct! 答对了！";
+
     document.getElementById("feedback").style.color = "#43a77a";
+
   } else {
     document.getElementById("feedback").textContent =
       "💗 Not quite! Correct answer: " + q[1][q[2]];
+
     document.getElementById("feedback").style.color = "#d87991";
+
     buttons[q[2]].classList.add("selected");
   }
 
@@ -502,28 +516,37 @@ function chooseAnswer(index,btn) {
 
 function nextQuestion() {
   if (!answered) return;
+
   current++;
-  if (current < questions.length) displayQuestion();
-  else finishQuiz();
+
+  if (current < questions.length) {
+    displayQuestion();
+  } else {
+    finishQuiz();
+  }
 }
 
 function finishQuiz() {
   document.getElementById("bar").style.width = "100%";
+
   document.getElementById("resultName").textContent =
     "Well done, " + player + "!";
+
   document.getElementById("finalScore").textContent =
-    "⭐ Your Score: " + score + " / 30";
+    "⭐ Your Score: " + score + " / 100";
+
   document.getElementById("correctCount").textContent =
-    "Correct Answers: " + correct + " / 3";
+    "Correct Answers: " + correct + " / 10";
 
   let message,emoji;
-  if (score === 30) {
+
+  if (score === 100) {
     message = "Perfect score! You are a superstar! 🌟";
     emoji = "👑";
-  } else if (score >= 20) {
+  } else if (score >= 70) {
     message = "Amazing work! Keep shining! ✨";
     emoji = "🏆";
-  } else if (score >= 10) {
+  } else if (score >= 40) {
     message = "Good try! You can do even better! 💗";
     emoji = "🌸";
   } else {
@@ -540,9 +563,12 @@ function finishQuiz() {
 
 function saveRecord() {
   let records = [];
+
   try {
     records = JSON.parse(localStorage.getItem("qw_records") || "[]");
+
     if (!Array.isArray(records)) records = [];
+
   } catch {
     records = [];
   }
@@ -556,27 +582,38 @@ function saveRecord() {
   });
 
   records.sort((a,b) => b.score - a.score);
+
   records = records.slice(0,10);
+
   localStorage.setItem("qw_records",JSON.stringify(records));
 }
 
 function showLeaderboard() {
   let records = [];
+
   try {
     records = JSON.parse(localStorage.getItem("qw_records") || "[]");
+
     if (!Array.isArray(records)) records = [];
+
   } catch {
     records = [];
   }
 
   const area = document.getElementById("leaderboardContent");
+
   area.innerHTML = "";
 
   if (records.length === 0) {
+
     area.textContent = "No records yet. Be the first player! 🌟";
+
   } else {
+
     const table = document.createElement("table");
+
     const header = table.insertRow();
+
     ["Rank","Player","Score"].forEach(t => {
       const th = document.createElement("th");
       th.textContent = t;
@@ -584,25 +621,33 @@ function showLeaderboard() {
     });
 
     records.forEach((record,index) => {
+
       const row = table.insertRow();
+
       [
         index + 1,
         record.name,
-        record.score + "/30"
+        record.score + "/100"
       ].forEach(value => {
+
         const cell = row.insertCell();
         cell.textContent = value;
+
       });
+
     });
 
     area.appendChild(table);
   }
+
   showPage("leaderboard");
 }
 
 function clearLeaderboard() {
   if (confirm("Clear all records saved in this browser?")) {
+
     localStorage.removeItem("qw_records");
+
     showLeaderboard();
   }
 }
